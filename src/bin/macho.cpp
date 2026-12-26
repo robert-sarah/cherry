@@ -85,7 +85,8 @@ std::unique_ptr<Binary> parseMachO(const Buffer& buf, const std::string& path) {
             }
         } else if (cmd == LC_SYMTAB) {
             u32 symoff = r.u32_(off + 8), nsyms = r.u32_(off + 12);
-            u32 stroff = r.u32_(off + 16), strsize = r.u32_(off + 20);
+            u32 stroff = r.u32_(off + 16);
+            (void)r.u32_(off + 20);
             std::size_t ent = is64 ? 16 : 12;
             for (u32 s = 0; s < nsyms; ++s) {
                 std::size_t e = symoff + (std::size_t)s * ent;

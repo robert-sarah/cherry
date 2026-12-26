@@ -60,37 +60,8 @@ void SymEngine::storeExpr(SymState& s, u64 addr, ExprPtr e) {
     s.mem[addr] = simplify(e);
 }
 
-// Build a symbolic operand expression; resolves memory to a concrete address
-// when possible (via a lightweight concrete evaluation).
-ExprPtr operandExpr(SymState& s, const Operand& o,
-                    ExprPtr (*regE)(SymState&, int),
-                    void (*storeE)(SymState&, u64, ExprPtr),
-                    ExprPtr (*loadE)(SymState&, u64, u8),
-                    int (*regIdx)(const Operand&)) {
-    switch (o.kind) {
-        case OpKind::Imm: return mkConst((u64)o.imm, o.size ? o.size * 8 : 64);
-        case OpKind::Rel: return mkConst((u64)o.imm, 64);
-        case OpKind::Reg: return regE(s, regIdx(o));
-        case OpKind::Mem: {
-            // address = base + index*scale + disp (concrete-ized for indexing)
-            ExprPtr base = (o.mem.base != disasm::Reg::NONE) ? regE(s, (int)o.mem.base) : mkConst(0,64);
-            u64 addr = 0;
-            bool ok = true;
-            std::map<int,u64> empty;
-            addr = eval(base, empty, ok);
-            if (o.mem.index != disasm::Reg::NONE) {
-                ExprPtr idx = regE(s, (int)o.mem.index);
-                u64 iv = eval(idx, empty, ok);
-                addr += iv * o.mem.scale;
-            }
-            addr += (u64)o.mem.disp;
-            return loadE(s, addr, o.size);
-        }
-        default: return mkConst(0, 64);
-    }
-}
+// (operand decoding is inlined in stepState)
 
-// (operandExpr helper removed - logic is inlined in stepState)
 
 
 bool SymEngine::feasible(const std::vector<Constraint>& pc) {
@@ -141,7 +112,6 @@ int SymEngine::stepState(SymState& s, std::vector<SymState>& outForks) {
     if (!ins.valid || ins.length == 0) { s.terminated = true; s.reason = "decode"; return 2; }
 
     const std::string& m = ins.mnemonic;
-    auto R = [&](int i) { return regExpr(s, i); };
     auto opx = [&](int k) -> ExprPtr {
         if (k >= ins.nOps) return mkConst(0,64);
         const Operand& o = ins.ops[k];

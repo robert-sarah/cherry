@@ -56,9 +56,9 @@ std::unique_ptr<Binary> parsePE(const Buffer& buf, const std::string& path) {
     // Data directories
     u32 ddOff = (u32)(opt + (pe32plus ? 112u : 96u));
     u32 numDirs = r.u32_(opt + (pe32plus ? 108u : 92u));
-    u64 importRVA = 0, importSize = 0, exportRVA = 0, exportSize = 0;
-    if (numDirs > 1) { importRVA = r.u32_(ddOff + 8);  importSize = r.u32_(ddOff + 12); }
-    if (numDirs > 0) { exportRVA = r.u32_(ddOff);      exportSize = r.u32_(ddOff + 4); }
+    u64 importRVA = 0, exportRVA = 0;
+    if (numDirs > 1) { importRVA = r.u32_(ddOff + 8); }
+    if (numDirs > 0) { exportRVA = r.u32_(ddOff); }
 
     // Section table
     u64 secOff = opt + optSize;

@@ -82,10 +82,7 @@ std::unique_ptr<Binary> parseELF(const Buffer& buf, const std::string& path) {
     // e_machine at offset 18 (both classes)
     if (!r.has(0x30, 8)) throw std::runtime_error("truncated ELF header");
     u16 machine = r.u16_(0x12);
-    u16 phoff_off = is64 ? 0x20 : 0x1C;
     u16 shoff_off = is64 ? 0x28 : 0x20;
-    u16 phentsize_off = is64 ? 0x36 : 0x2A;
-    u16 phnum_off = is64 ? 0x38 : 0x2C;
     u16 shentsize_off = is64 ? 0x3A : 0x2E;
     u16 shnum_off = is64 ? 0x3C : 0x30;
     u16 shstrndx_off = is64 ? 0x3E : 0x32;
@@ -100,10 +97,7 @@ std::unique_ptr<Binary> parseELF(const Buffer& buf, const std::string& path) {
         default: b->machine_ = Machine::Other; break;
     }
 
-    u64 phoff = is64 ? r.u64_(0x20) : r.u32_(0x1C);
     u64 shoff = is64 ? r.u64_(shoff_off) : r.u32_(shoff_off);
-    u16 phentsize = r.u16_(phentsize_off);
-    u16 phnum = r.u16_(phnum_off);
     u16 shentsize = r.u16_(shentsize_off);
     u16 shnum = r.u16_(shnum_off);
     u16 shstrndx = r.u16_(shstrndx_off);

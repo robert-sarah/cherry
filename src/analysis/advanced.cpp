@@ -133,6 +133,7 @@ std::vector<Xref> findXrefs(const bin::Binary& bin, disasm::Arch arch, std::size
 }
 
 std::vector<MitreFinding> mapMitre(const bin::Binary& bin, const Report& rep) {
+    (void)bin;
     // Evidence table: substring -> ATT&CK technique.
     struct Rule { const char* needle; const char* id; const char* tactic;
                   const char* name; const char* sev; };

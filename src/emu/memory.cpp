@@ -32,7 +32,7 @@ bool Memory::isMapped(u64 addr) const { return pageFor(addr) != nullptr; }
 
 u8 Memory::permAt(u64 addr) const {
     const Page* p = pageFor(addr);
-    return p ? p->perm : PermNone;
+    return p ? p->perm : (u8)PermNone;
 }
 
 bool Memory::read(u64 addr, void* out, std::size_t n) const {

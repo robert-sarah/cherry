@@ -16,7 +16,6 @@ const char* kR16[16] = {"ax","cx","dx","bx","sp","bp","si","di",
 const char* kR8rex[16] = {"al","cl","dl","bl","spl","bpl","sil","dil",
                           "r8b","r9b","r10b","r11b","r12b","r13b","r14b","r15b"};
 const char* kR8norex[8] = {"al","cl","dl","bl","ah","ch","dh","bh"};
-const char* kSeg[8] = {"es","cs","ss","ds","fs","gs","?","?"};
 
 inline bool isBranchMnem(const std::string& m) {
     return (!m.empty() && m[0] == 'j') || m == "call" || m.rfind("loop",0)==0;
@@ -602,7 +601,8 @@ void X86Decoder::finish(DecodeState& s) {
 }
 
 Instruction X86Decoder::decode(const u8* code, std::size_t size, u64 address) const {
-    DecodeState s{code, size, 0, address, arch_, Instruction{}};
+    DecodeState s{};
+    s.code = code; s.size = size; s.pos = 0; s.address = address; s.arch = arch_;
     s.ins.address = address;
 
     if (!parsePrefixes(s)) { s.ins.valid = false; s.ins.length = 1; return s.ins; }

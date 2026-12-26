@@ -14,6 +14,7 @@ inline bool wsign(u64 v, bool is64) { return is64 ? (v >> 63) & 1 : (v >> 31) & 
 
 // ARM logical (bitmask) immediate decode.
 u64 decodeBitmask(bool N, u32 immr, u32 imms, bool is64) {
+    (void)is64;
     u32 x = (N ? 0x40u : 0u) | ((~imms) & 0x3Fu);
     int len = -1;
     for (int i = 6; i >= 0; --i) if ((x >> i) & 1) { len = i; break; }
@@ -194,11 +195,11 @@ void Arm64Emulator::execute(const Instruction& ins, u32 raw, bool& branched) {
         else if (m == "eor" || m == "eon") r = a ^ b;
         if (m == "tst" || m == "mvn") {
             // tst: flags only; mvn: Rd = ~Rm (a unused)
-            if (m == "tst") { state_.setFlagsLogical(a & b, is64 ? 8 : 4); return; }
+            if (m == "tst") { state_.setFlagsLogical(a & b, is64); return; }
             setGpr(rd, ~getGpr(rm, is64, false), is64, false); return;
         }
         setGpr(rd, r, is64, false);
-        if (setflags) state_.setFlagsLogical(r, is64 ? 8 : 4);
+        if (setflags) state_.setFlagsLogical(r, is64);
         return;
     }
 
@@ -207,7 +208,7 @@ void Arm64Emulator::execute(const Instruction& ins, u32 raw, bool& branched) {
         u64 b = getGpr(rm, is64, false);
         u64 r = (u64)(-(i64)b);
         setGpr(rd, r, is64, false);
-        if (m == "negs") state_.setFlagsSub(0, b, r, is64 ? 8 : 4);
+        if (m == "negs") state_.setFlagsSub(0, b, r, is64);
         return;
     }
 
