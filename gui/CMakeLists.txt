@@ -26,6 +26,7 @@ target_include_directories(cherry-gui PRIVATE
 target_link_libraries(cherry-gui PRIVATE
     cherry_core
     Qt6::Widgets
+    Qt6::OpenGL
     Qt6::OpenGLWidgets
     OpenGL::GL)
 

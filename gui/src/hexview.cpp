@@ -2,6 +2,8 @@
 #include "hexview.h"
 #include <QFont>
 #include <QTextCursor>
+#include <QTextBlock>
+#include <QTextDocument>
 
 namespace cherry::gui {
 

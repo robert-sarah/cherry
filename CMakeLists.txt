@@ -82,7 +82,7 @@ target_link_libraries(cherry PRIVATE cherry_core)
 
 # ---- Qt6 GUI (Wireshark-like) ----
 if(CHERRY_BUILD_GUI)
-    find_package(Qt6 COMPONENTS Widgets OpenGLWidgets QUIET)
+    find_package(Qt6 COMPONENTS Widgets OpenGL OpenGLWidgets QUIET)
     if(Qt6_FOUND)
         add_subdirectory(gui)
     else()

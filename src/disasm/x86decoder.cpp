@@ -395,18 +395,41 @@ X86Decoder::OpDesc X86Decoder::describe(const DecodeState& s) {
 i64 X86Decoder::readImmediate(DecodeState& s, ImmForm f, u8 opSize) {
     auto need = [&](std::size_t n) { return s.pos + n <= s.size; };
     switch (f) {
-        case ImmForm::Ib: if(!need(1)) return 0; return (i8)s.fetch();
-        case ImmForm::Iw: if(!need(2)) return 0; { i16 v=(i16)s.readLE<u16>(s.pos); s.pos+=2; return v; }
-        case ImmForm::Id: if(!need(4)) return 0; { i32 v=(i32)s.readLE<u32>(s.pos); s.pos+=4; return v; }
-        case ImmForm::Iz:
-            if (opSize == 2) { if(!need(2)) return 0; i16 v=(i16)s.readLE<u16>(s.pos); s.pos+=2; return v; }
-            if(!need(4)) return 0; { i32 v=(i32)s.readLE<u32>(s.pos); s.pos+=4; return v; }
-        case ImmForm::Iv:
-            if (opSize == 8) { if(!need(8)) return 0; i64 v=(i64)s.readLE<u64>(s.pos); s.pos+=8; return v; }
-            if (opSize == 2) { if(!need(2)) return 0; i16 v=(i16)s.readLE<u16>(s.pos); s.pos+=2; return v; }
-            if(!need(4)) return 0; { i32 v=(i32)s.readLE<u32>(s.pos); s.pos+=4; return v; }
-        case ImmForm::Iw_Ib:
-            if(!need(3)) return 0; { i16 v=(i16)s.readLE<u16>(s.pos); s.pos+=2; s.pos+=1; return v; }
+        case ImmForm::Ib:
+            if (!need(1)) return 0;
+            return (i8)s.fetch();
+        case ImmForm::Iw: {
+            if (!need(2)) return 0;
+            i16 v = (i16)s.readLE<u16>(s.pos); s.pos += 2; return v;
+        }
+        case ImmForm::Id: {
+            if (!need(4)) return 0;
+            i32 v = (i32)s.readLE<u32>(s.pos); s.pos += 4; return v;
+        }
+        case ImmForm::Iz: {
+            if (opSize == 2) {
+                if (!need(2)) return 0;
+                i16 v = (i16)s.readLE<u16>(s.pos); s.pos += 2; return v;
+            }
+            if (!need(4)) return 0;
+            i32 v = (i32)s.readLE<u32>(s.pos); s.pos += 4; return v;
+        }
+        case ImmForm::Iv: {
+            if (opSize == 8) {
+                if (!need(8)) return 0;
+                i64 v = (i64)s.readLE<u64>(s.pos); s.pos += 8; return v;
+            }
+            if (opSize == 2) {
+                if (!need(2)) return 0;
+                i16 v = (i16)s.readLE<u16>(s.pos); s.pos += 2; return v;
+            }
+            if (!need(4)) return 0;
+            i32 v = (i32)s.readLE<u32>(s.pos); s.pos += 4; return v;
+        }
+        case ImmForm::Iw_Ib: {
+            if (!need(3)) return 0;
+            i16 v = (i16)s.readLE<u16>(s.pos); s.pos += 2; s.pos += 1; return v;
+        }
         default: return 0;
     }
 }
