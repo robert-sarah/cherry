@@ -8,7 +8,7 @@ if ! command -v "$MINGW" >/dev/null 2>&1; then
     exit 1
 fi
 echo "Building cherry.exe with $MINGW ..."
-"$MINGW" -std=c++23 -O2 -static -static-libgcc -static-libstdc++ \
+"$MINGW" -std=c++2b -O2 -static -static-libgcc -static-libstdc++ \
     -Iinclude \
     src/*.cpp src/bin/*.cpp src/disasm/*.cpp src/cfg/*.cpp \
     src/analysis/*.cpp src/report/*.cpp src/emu/*.cpp src/sym/*.cpp src/taint/*.cpp \

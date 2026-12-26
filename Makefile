@@ -3,7 +3,7 @@
 # The professional build system is CMake (see CMakeLists.txt).
 
 CXX      ?= g++
-CXXFLAGS ?= -std=c++23 -O2 -Wall -Wextra -Iinclude
+CXXFLAGS ?= -std=c++2b -O2 -Wall -Wextra -Iinclude
 LDFLAGS  ?=
 
 SRC := $(wildcard src/*.cpp src/bin/*.cpp src/disasm/*.cpp src/cfg/*.cpp src/analysis/*.cpp src/report/*.cpp src/emu/*.cpp src/sym/*.cpp src/taint/*.cpp)
@@ -12,7 +12,7 @@ OBJ := $(SRC:.cpp=.o)
 
 BIN := cherry
 
-.PHONY: all clean test
+.PHONY: all clean test check
 
 all: $(BIN)
 
@@ -24,6 +24,9 @@ $(BIN): $(OBJ)
 
 test: $(BIN)
 	./$(BIN) selftest
+
+check:
+	CXX=$(CXX) bash scripts/run_tests.sh
 
 clean:
 	rm -f $(OBJ) $(BIN)

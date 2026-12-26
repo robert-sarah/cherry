@@ -1,5 +1,13 @@
 # 🍒 Cherry — Advanced Binary Analysis & Reverse-Engineering Framework
 
+[![CI](https://github.com/robert-sarah/cherry/actions/workflows/ci.yml/badge.svg)](https://github.com/robert-sarah/cherry/actions/workflows/ci.yml)
+[![Release](https://github.com/robert-sarah/cherry/actions/workflows/release.yml/badge.svg)](https://github.com/robert-sarah/cherry/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Language](https://img.shields.io/badge/language-C%2B%2B23-blue)
+![Tests](https://img.shields.io/badge/tests-6%20suites-success)
+![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)
+[![Release](https://img.shields.io/github/v/release/robert-sarah/cherry?include_prereleases)](https://github.com/robert-sarah/cherry/releases)
+
 Cherry is a professional-grade, multi-language reverse-engineering framework for
 static analysis of executables. Give it a binary; it returns structure,
 disassembly, control-flow, entropy, packing indicators and an exportable report —

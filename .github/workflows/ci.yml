@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Native build + all 6 test suites on Linux and macOS.
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cxx: g++
+            name: Linux
+          - os: macos-latest
+            cxx: clang++
+            name: macOS
+    runs-on: ${{ matrix.os }}
+    name: Build & Test (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build CLI
+        run: make CXX=${{ matrix.cxx }}
+
+      - name: Run decoder selftest
+        run: ./cherry selftest
+
+      - name: Run all 6 test suites
+        run: CXX=${{ matrix.cxx }} bash scripts/run_tests.sh
+
+  # Cross-compile the Windows binary with MinGW-w64 (build-only check).
+  build-windows:
+    runs-on: ubuntu-latest
+    name: Build (Windows cross-compile)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64
+
+      - name: Cross-compile cherry.exe
+        run: bash build_windows_mingw.sh
+
+      - name: Show artifact
+        run: ls -la cherry.exe && file cherry.exe
+
+  # Build the Qt6 GUI (optional; best-effort, GUI is not required for tests).
+  build-gui:
+    runs-on: ubuntu-latest
+    name: Build GUI (Qt6, best-effort)
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt6 + build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake qt6-base-dev libgl1-mesa-dev
+
+      - name: Configure & build
+        run: |
+          cmake -B build -DCHERRY_BUILD_GUI=ON -DCHERRY_BUILD_RUST=OFF -DCHERRY_BUILD_SQLITE=OFF
+          cmake --build build -j

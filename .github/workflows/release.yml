@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  # ---- Linux native ----
+  build-linux:
+    runs-on: ubuntu-latest
+    name: Build (Linux)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make CXX=g++
+      - name: Test
+        run: CXX=g++ bash scripts/run_tests.sh
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp cherry dist/
+          cp LICENSE README.md dist/
+          tar -czf cherry-linux-x86_64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cherry-linux-x86_64
+          path: cherry-linux-x86_64.tar.gz
+
+  # ---- macOS native ----
+  build-macos:
+    runs-on: macos-latest
+    name: Build (macOS)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make CXX=clang++
+      - name: Test
+        run: CXX=clang++ bash scripts/run_tests.sh
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp cherry dist/
+          cp LICENSE README.md dist/
+          tar -czf cherry-macos-x86_64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cherry-macos-x86_64
+          path: cherry-macos-x86_64.tar.gz
+
+  # ---- Windows (cross-compiled with MinGW-w64) ----
+  build-windows:
+    runs-on: ubuntu-latest
+    name: Build (Windows)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64
+      - name: Build cherry.exe
+        run: bash build_windows_mingw.sh
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp cherry.exe dist/
+          cp LICENSE README.md dist/
+          (cd dist && zip -r ../cherry-windows-x86_64.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cherry-windows-x86_64
+          path: cherry-windows-x86_64.zip
+
+  # ---- Create the GitHub Release ----
+  release:
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    name: Publish Release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Cherry ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            artifacts/cherry-linux-x86_64.tar.gz
+            artifacts/cherry-macos-x86_64.tar.gz
+            artifacts/cherry-windows-x86_64.zip
+          body: |
+            ## Cherry ${{ github.ref_name }}
+
+            Advanced binary analysis & reverse-engineering framework.
+
+            | Platform | Download |
+            |---|---|
+            | Linux (x86_64) | `cherry-linux-x86_64.tar.gz` |
+            | macOS (x86_64) | `cherry-macos-x86_64.tar.gz` |
+            | Windows (x86_64) | `cherry-windows-x86_64.zip` |
+
+            Each archive contains the `cherry` CLI, `LICENSE` and `README.md`.
+            Build the Qt6 GUI from source with `CMake` (see README).
