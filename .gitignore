@@ -1,0 +1,9 @@
+# build artifacts
+/cherry
+cherry.exe
+*.o
+*.a
+*.so
+build*/
+*.zip
+.openclaw/

@@ -1,0 +1,16 @@
+[package]
+name = "cherry-native"
+version = "1.0.0"
+edition = "2021"
+description = "Rust FFI acceleration kernels for the Cherry binary analysis framework"
+
+[lib]
+name = "cherry_native"
+crate-type = ["staticlib", "rlib"]
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
